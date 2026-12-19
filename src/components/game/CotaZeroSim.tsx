@@ -20,6 +20,7 @@ import {
 import { GameHud, HudMetric } from "@/components/shared/GameHud";
 import { CurricularTooltip } from "@/components/shared/CurricularTooltip";
 import { ReportScreen, ScenarioSummary } from "@/components/shared/ReportScreen";
+import { TitleScreen } from "@/components/shared/TitleScreen";
 
 type RockType = "granito" | "calcario" | "basalto";
 type WeatherMode = "moderada" | "temporal" | "seca";
@@ -160,6 +161,7 @@ function calcHydraulics(
 }
 
 export function CotaZeroSim() {
+  const [started, setStarted] = useState(false);
   const [challenge, setChallenge] = useState<ChallengeId>("minho");
   const [rock, setRock] = useState<RockType>("granito");
   const [weather, setWeather] = useState<WeatherMode>("temporal");
@@ -276,20 +278,55 @@ export function CotaZeroSim() {
 
   // Loop de animação + inércia física (lerp) da água
   useEffect(() => {
-    if (!isRunning || showReport) return;
+    if (!started || !isRunning || showReport) return;
     const id = window.setInterval(() => {
       setTick((t) => (t + 1) % 100);
       setDisplayRunoff((prev) => prev + (sim.runoffPct - prev) * 0.14);
       setDisplayAquifer((prev) => prev + (sim.aquiferLevel - prev) * 0.09);
     }, 110);
     return () => window.clearInterval(id);
-  }, [isRunning, showReport, sim.runoffPct, sim.aquiferLevel]);
+  }, [started, isRunning, showReport, sim.runoffPct, sim.aquiferLevel]);
 
   useEffect(() => {
     if (sim.challengeMet && !completed[challenge]) {
       setCompleted((prev) => ({ ...prev, [challenge]: true }));
     }
   }, [sim.challengeMet, challenge, completed]);
+
+  const completedCount = ["minho", "calcario", "encosta"].filter(
+    (id) => completed[id]
+  ).length;
+
+  if (!started) {
+  return (
+    <TitleScreen
+      badge="Módulo B1 · Tema 1"
+      title="COTA ZERO"
+      subtitle="Relevo · Litologia · Bacias Hidrográficas"
+      description="Manipula um corte vertical de uma bacia hidrográfica em Portugal e observa, em tempo real, como a rocha, o clima, o uso do solo e os terraços de retenção influenciam as cheias, a erosão e o lençol freático."
+      features={[
+        {
+          title: "1. Manipula o terreno",
+          description:
+            "Altera o uso do solo, o declive e os terraços de retenção para equilibrar a bacia.",
+        },
+        {
+          title: "2. Supera 3 missões",
+          description:
+            "Resolve casos reais (Minho, Maciço Calcário e Encosta Urbana) com checklist ao vivo.",
+        },
+        {
+          title: "3. Regista a evidência",
+          description:
+            "Gera o relatório Antes vs. Depois em PDF ou copia o código de validação Base64.",
+        },
+      ]}
+      coverSrc="/cover.png"
+      onStart={() => setStarted(true)}
+    />
+  );
+}
+
 
   if (showReport) {
     const initial = calcHydraulics(
@@ -322,6 +359,8 @@ export function CotaZeroSim() {
       <ReportScreen
         gameTitle="COTA ZERO"
         results={summary}
+        completedMissions={completedCount}
+        totalMissions={3}
         onBack={() => setShowReport(false)}
       />
     );
@@ -366,10 +405,6 @@ export function CotaZeroSim() {
     const y = peakY + 6 + smoothT * (valleyBedY - 6 - (peakY + 6));
     return { x, y };
   };
-
-  const completedCount = ["minho", "calcario", "encosta"].filter(
-    (id) => completed[id]
-  ).length;
 
   const isEroding = landCover === "solo_nu" && weather !== "seca";
 
