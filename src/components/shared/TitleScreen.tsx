@@ -8,7 +8,6 @@ interface FeatureItem {
 }
 
 interface TitleScreenProps {
-  badge: string;
   title: string;
   subtitle: string;
   description: string;
@@ -18,7 +17,6 @@ interface TitleScreenProps {
 }
 
 export function TitleScreen({
-  badge,
   title,
   subtitle,
   description,
@@ -27,24 +25,26 @@ export function TitleScreen({
   onStart,
 }: TitleScreenProps) {
   return (
-    <div className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-stone-950 text-stone-100">
+    <div className="relative flex min-h-screen flex-col justify-center overflow-hidden bg-stone-950 text-stone-100">
       {/* Capa de fundo (se public/cover.png existir) */}
       <div
         className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-25"
         style={{ backgroundImage: `url(${coverSrc})` }}
       />
 
-      {/* Fundo atmosférico + silhueta geológica em SVG (garante visual rico mesmo sem cover.png) */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(245,158,11,0.10),_transparent_55%),radial-gradient(ellipse_at_bottom_left,_rgba(14,165,233,0.12),_transparent_50%)]" />
+      {/* Brilho atmosférico subtil */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(245,158,11,0.12),_transparent_55%),radial-gradient(ellipse_at_bottom_left,_rgba(14,165,233,0.14),_transparent_50%)]" />
+
+      {/* Silhueta geológica em SVG com maior contraste */}
       <svg
         viewBox="0 0 1440 420"
         preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-56 w-full opacity-40 sm:h-72"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-64 w-full opacity-75 sm:h-80"
       >
         <defs>
           <linearGradient id="ts-river" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.45" />
-            <stop offset="100%" stopColor="#0369a1" stopOpacity="0.15" />
+            <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.55" />
+            <stop offset="100%" stopColor="#0369a1" stopOpacity="0.2" />
           </linearGradient>
           <linearGradient id="ts-rock" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#292524" />
@@ -53,42 +53,32 @@ export function TitleScreen({
         </defs>
         {/* Serra distante */}
         <path
-          d="M0 210 Q 240 120 480 185 T 960 155 T 1440 205 L 1440 420 L 0 420 Z"
+          d="M0 210 Q 240 115 480 185 T 960 150 T 1440 205 L 1440 420 L 0 420 Z"
           fill="#1c1917"
-          fillOpacity="0.7"
+          fillOpacity="0.85"
         />
         {/* Rio no vale */}
-        <rect x="640" y="295" width="520" height="80" fill="url(#ts-river)" />
+        <rect x="640" y="290" width="520" height="85" fill="url(#ts-river)" />
         {/* Perfil frontal */}
         <path
           d="M0 180 Q 260 180 420 210 C 560 235, 620 335, 760 335 L 1060 335 C 1180 335, 1280 250, 1440 240 L 1440 420 L 0 420 Z"
           fill="url(#ts-rock)"
-          stroke="#44403c"
+          stroke="#57534e"
           strokeWidth="1.5"
         />
-        {/* Linha subtil do lençol freático */}
+        {/* Linha do lençol freático */}
         <path
-          d="M0 375 Q 360 362 720 375 T 1440 368"
+          d="M0 375 Q 360 360 720 375 T 1440 366"
           fill="none"
           stroke="#38bdf8"
-          strokeWidth="1.5"
+          strokeWidth="2"
           strokeDasharray="8 8"
-          strokeOpacity="0.4"
+          strokeOpacity="0.55"
         />
       </svg>
 
-      {/* Gradiente para leitura impecável */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-stone-950/60 via-stone-950/30 to-stone-950/85" />
-
-      {/* Topo */}
-      <header className="relative z-10 mx-auto flex w-full max-w-4xl items-center justify-between px-6 pt-6">
-        <span className="text-[11px] font-semibold uppercase tracking-widest text-stone-500">
-          Geografia · Simulador Sistémico
-        </span>
-        <span className="rounded-full border border-stone-700/80 bg-stone-900/80 px-3 py-1 text-[11px] font-medium tracking-wide text-stone-300 backdrop-blur-sm">
-          {badge}
-        </span>
-      </header>
+      {/* Gradiente leve apenas para proteger a leitura do texto */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-stone-950/70 via-stone-950/25 to-stone-950/45" />
 
       {/* Conteúdo principal */}
       <main className="relative z-10 mx-auto w-full max-w-4xl px-6 py-12">
@@ -112,7 +102,7 @@ export function TitleScreen({
               return (
                 <div
                   key={feat.title}
-                  className="rounded-2xl border border-stone-800/80 bg-stone-900/70 p-4 backdrop-blur-sm"
+                  className="rounded-2xl border border-stone-800/80 bg-stone-900/75 p-4 backdrop-blur-sm transition hover:border-amber-500/40 hover:bg-stone-900/90"
                 >
                   <Icon className="h-4 w-4 text-amber-400" />
                   <h2 className="mt-2.5 text-xs font-semibold text-stone-100">
@@ -127,22 +117,17 @@ export function TitleScreen({
           </div>
         )}
 
-        <div className="mt-8 flex flex-wrap items-center gap-4">
+        <div className="mt-8">
           <button
             type="button"
             onClick={onStart}
-            className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-6 py-3 text-sm font-bold text-stone-950 shadow-lg transition hover:bg-amber-400"
+            className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-6 py-3 text-sm font-bold text-stone-950 shadow-[0_0_25px_rgba(245,158,11,0.28)] transition hover:bg-amber-400 hover:shadow-[0_0_32px_rgba(245,158,11,0.4)]"
           >
             Começar
             <ArrowRight className="h-4 w-4" />
           </button>
-          <span className="text-xs text-stone-500">
-            3 missões guiadas · Modo Livre · Sem quizzes
-          </span>
         </div>
       </main>
-
-      <div className="h-10 sm:h-16" />
     </div>
   );
 }
